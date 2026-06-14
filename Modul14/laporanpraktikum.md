@@ -306,3 +306,296 @@ if n%2 != 0 {
     median = (data[n/2-1] + data[n/2]) / 2
 } //ini buat nentuin median, kalo jumlah data (n) ganjil (n%2 != 0), median bisa di dapetin langsung dari indeks tengah, yaitu data[n/2].  Tapi kalo jumlah data genap, posisi tengah ada di antara dua elemen jadi nilai bakal diambil dari rata-rata data[n/2-1] dan data[n/2]. Karena pake tipe data int, hasil pembagian otomatis dibuletin ke bawah (pembagian integer)
 ```
+### 4. Buatlah sebuah program yang digunakan untuk membaca data integer seperti contoh yang diberikan di bawah ini, kemudian diurutkan (menggunakan metoda insertion sort), dan memeriksa apakah data yang terurut berjarak sama terhadap data sebelumnya. Masukan terdiri dari sekumpulan bilangan bulat yang diakhiri oleh bilangan negatif. Hanya bilangan non negatif saja yang disimpan ke dalam array. Keluaran terdiri dari dua baris. Baris pertama adalah isi dari array setelah dilakukan pengurutan, sedangkan baris kedua adalah status jarak setiap bilangan yang ada di dalam array. "Data berjarak x" atau "data berjarak tidak tetap".
+
+#### 4.go
+
+```go
+package main
+
+import "fmt"
+
+func insertionSort(a []int) {
+    for i := 1; i < len(a); i++ {
+        temp, j := a[i], i-1
+        for ; j >= 0 && a[j] > temp; j-- {
+            a[j+1] = a[j]
+        }
+        a[j+1] = temp
+    }
+}
+
+func main() {
+    var data []int
+    var x int
+    for _, err := fmt.Scan(&x); err == nil && x >= 0; _, err = fmt.Scan(&x) {
+        data = append(data, x)
+    }
+
+    insertionSort(data)
+
+    for i, v := range data {
+        if i > 0 { fmt.Print(" ") }
+        fmt.Print(v)
+    }
+    fmt.Println()
+
+    tetap, jarak := false, 0
+    if len(data) >= 2 {
+        tetap = true
+        jarak = data[1] - data[0]
+        for i := 2; i < len(data); i++ {
+            if data[i]-data[i-1] != jarak {
+                tetap = false
+                break
+            }
+        }
+    }
+
+    if tetap {
+        fmt.Printf("Data berjarak %d\n", jarak)
+    } else {
+        fmt.Println("Data berjarak tidak tetap")
+    }
+}
+
+```
+### Output Unguided :
+
+##### Output 
+![Screenshot Output Unguided 1_1](https://github.com/eridaylm/10902500221_Eridayalma/blob/main/Modul14/Output/output-soal4.png)
+Penjelasan : 
+Program ini buat baca sekumpulan angka non-negatif, ngurutin pake insertion sort, terus ngecek apakah jarak antar angka yang udah terurut itu sama atau ngga
+```go
+func insertionSort(a []int) {
+    for i := 1; i < len(a); i++ {
+        temp, j := a[i], i-1
+        for ; j >= 0 && a[j] > temp; j-- {
+            a[j+1] = a[j]
+        }
+        a[j+1] = temp
+    }
+}
+```
+Di sini pake slice []int (bukan array pointer kayak soal 1-3 yang selection sort), tapi cara kerjanya sama. Tiap elemen ke-i disimpen sementara di temp, terus dibandinginn sama elemen-elemen di sebelah kirinya. Kalau elemen kiri lebih besar dari temp, elemen itu digeser ke kanan (a[j+1] = a[j]). Kalo udah ketemu elemen yang lebih kecil atau udah mentok ke ujung kiri, temp langsung dimasukin ke posisi kosong yang masih sisa (a[j+1] = temp)
+```go
+for _, err := fmt.Scan(&x); err == nil && x >= 0; _, err = fmt.Scan(&x) {
+    data = append(data, x)
+}
+```
+Loop ini baca angka terus, kalo angkanya >= 0, disimpen ke slice data. Kalo udah ketemu angka negatif, loop berhenti dan angka negatifnya ngga ikut disimpen
+```go
+tetap, jarak := false, 0
+if len(data) >= 2 {
+    tetap = true
+    jarak = data[1] - data[0]
+    for i := 2; i < len(data); i++ {
+        if data[i]-data[i-1] != jarak {
+            tetap = false
+            break
+        }
+    }
+}
+```
+kalo  arraynya udah urut, jarak pertama dihitung dari selisih data[1] - data[0]. Terus dicek satu-satu apakah selisih antar elemen berikutnya selalu sama. Kalo ada yang beda, tetap langsung jadi false dan loop berhenti. Kalo sampe habis semuanya sama, berarti datanya berjarak tetap dan nilai jaraknya diprint
+
+
+
+### 5. Sebuah program perpustakaan digunakan untuk mengelola data buku di dalam suatu perpustakaan. Misalnya terdefinisi struct dan array seperti berikut ini:
+const nMax : integer = 7919
+type Buku = <
+ id, judul, penulis, penerbit : string
+ eksemplar, tahun, rating : integer >
+type DaftarBuku = array [ 1..nMax] of Buku
+Pustaka : DaftarBuku
+nPustaka: integer
+Masukan terdiri dari beberapa baris. Baris pertama adalah bilangan bulat N yang
+menyatakan banyaknya data buku yang ada di dalam perpustakaan. N baris berikutnya,
+masing-masingnya adalah data buku sesuai dengan atribut atau field pada struct. Baris
+terakhir adalah bilangan bulat yang menyatakan rating buku yang akan dicari.
+
+Keluaran terdiri dari beberapa baris. Baris pertama adalah data buku terfavorit, baris kedua
+adalah lima judul buku dengan rating tertinggi, selanjutnya baris terakhir adalah data buku
+yang dicari sesuai rating yang diberikan pada masukan baris terakhir.
+#### 5.go
+
+```go
+package main
+
+import "fmt"
+
+type Buku struct {
+	id, judul, penulis, penerbit string
+	eksemplar, tahun, rating     int
+}
+
+func DaftarkanBuku() []Buku {
+	var n int
+	fmt.Scan(&n)
+	
+	pustaka := make([]Buku, n)
+	for i := range pustaka {
+		fmt.Scan(&pustaka[i].id, &pustaka[i].judul, &pustaka[i].penulis,
+			&pustaka[i].penerbit, &pustaka[i].eksemplar, &pustaka[i].tahun, &pustaka[i].rating)
+	}
+	return pustaka
+}
+
+func CetakTerfavorit(pustaka []Buku) {
+	if len(pustaka) == 0 {
+		return
+	}
+	idxMax := 0
+	for i := 1; i < len(pustaka); i++ {
+		if pustaka[i].rating > pustaka[idxMax].rating {
+			idxMax = i
+		}
+	}
+	b := pustaka[idxMax]
+	fmt.Println(b.judul, b.penulis, b.penerbit, b.tahun)
+}
+
+func UrutBuku(pustaka []Buku) {
+	for i := 1; i < len(pustaka); i++ {
+		temp := pustaka[i]
+		j := i - 1
+		for j >= 0 && pustaka[j].rating < temp.rating {
+			pustaka[j+1] = pustaka[j]
+			j--
+		}
+		pustaka[j+1] = temp
+	}
+}
+
+func Cetak5Terbaru(pustaka []Buku) {
+	limit := min(5, len(pustaka))
+	for i := 0; i < limit; i++ {
+		if i > 0 {
+			fmt.Print(", ")
+		}
+		fmt.Print(pustaka[i].judul)
+	}
+	fmt.Println()
+}
+
+func CariBuku(pustaka []Buku, r int) {
+	low, high := 0, len(pustaka)-1
+	for low <= high {
+		mid := (low + high) / 2
+		if pustaka[mid].rating == r {
+			b := pustaka[mid]
+			fmt.Println(b.judul, b.penulis, b.penerbit, b.tahun, b.eksemplar, b.rating)
+			return
+		} else if pustaka[mid].rating > r {
+			low = mid + 1
+		} else {
+			high = mid - 1
+		}
+	}
+	fmt.Println("Tidak ada buku dengan rating seperti itu")
+}
+
+func main() {
+	pustaka := DaftarkanBuku()
+
+	CetakTerfavorit(pustaka)
+
+	UrutBuku(pustaka)
+	Cetak5Terbaru(pustaka)
+
+	var r int
+	fmt.Scan(&r)
+	CariBuku(pustaka, r)
+}
+
+```
+### Output Unguided :
+
+##### Output 
+![Screenshot Output Unguided 1_1](https://github.com/eridaylm/10902500221_Eridayalma/blob/main/Modul14/Output/output-soal5.png)
+Penjelasan :
+Program ini buat ngelola data buku di perpustakaan. Ada 4 fungsi utama yaitu DaftarkanBuku, CetakTerfavorit, UrutBuku, Cetak5Terbaru.
+```go
+func DaftarkanBuku() []Buku {
+    var n int
+    fmt.Scan(&n)
+    pustaka := make([]Buku, n)
+    for i := range pustaka {
+        fmt.Scan(&pustaka[i].id, &pustaka[i].judul, &pustaka[i].penulis,
+            &pustaka[i].penerbit, &pustaka[i].eksemplar, &pustaka[i].tahun, &pustaka[i].rating)
+    }
+    return pustaka
+}
+```
+Fungsi ini baca N dulu buat tau berapa banyak buku, terus buat slice Buku sebesar N pake variabel make, terus baca semua field tiap buku satu per satu dan langsung disimpen ke slice nya. Hasilnya di-return di main
+
+```go
+func CetakTerfavorit(pustaka []Buku) {
+    idxMax := 0
+    for i := 1; i < len(pustaka); i++ {
+        if pustaka[i].rating > pustaka[idxMax].rating {
+            idxMax = i
+        }
+    }
+    b := pustaka[idxMax]
+    fmt.Println(b.judul, b.penulis, b.penerbit, b.tahun)
+}
+```
+Fungsi ini dipanggil sebelum array diurutin. Cara kerjanya linear search scan dari kiri ke kanan, terus simpen indeks buku rating tertinggi di idxMax. Kalo ketemu buku yang ratingnya lebih tinggi, idxMax diganti. Kalo udah selese dicek semua, data buku di posisi idxMax langsung diprint
+
+```go
+func UrutBuku(pustaka []Buku) {
+    for i := 1; i < len(pustaka); i++ {
+        temp := pustaka[i]
+        j := i - 1
+        for j >= 0 && pustaka[j].rating < temp.rating {
+            pustaka[j+1] = pustaka[j]
+            j--
+        }
+        pustaka[j+1] = temp
+    }
+}
+```
+Sama kayak insertion sort biasa, tapi yang dibandingkan itu field .rating-nya, bukan nilai langsung. Kondisi perbandingannya pake < (bukan >) biar hasilnya descending atau urut dari rating tertinggi ke terendah. Kalo kondisinya >, hasilnya bakal ascending
+
+```go
+func Cetak5Terbaru(pustaka []Buku) {
+    limit := min(5, len(pustaka))
+    for i := 0; i < limit; i++ {
+        if i > 0 {
+            fmt.Print(", ")
+        }
+        fmt.Print(pustaka[i].judul)
+    }
+    fmt.Println()
+}
+```
+Fungsi ini dipanggil abis UrutBuku, jadi index 0 sampai 4 sudah pasti berisi buku dengan rating tertinggi. min(5, len(pustaka)) dipake buat jaga jaga kalo jumlah buku ternyata kurang dari 5, biar ngga index out of range
+
+```go
+func CariBuku(pustaka []Buku, r int) {
+    low, high := 0, len(pustaka)-1
+    for low <= high {
+        mid := (low + high) / 2
+        if pustaka[mid].rating == r {
+            // ketemu, cetak dan selesai
+        } else if pustaka[mid].rating > r {
+            low = mid + 1   // cari di kanan (rating lebih kecil)
+        } else {
+            high = mid - 1  // cari di kiri (rating lebih besar)
+        }
+    }
+    fmt.Println("Tidak ada buku dengan rating seperti itu")
+}
+```
+Ini binary search yang bisa dipake karena array udah terurut setelah UrutBuku dipanggil. Karena urutannya descending, logikanya dibalik dari binary search biasa kalo pustaka[mid].rating > r berarti yang dicari ada di kanan (nilai rating lebih kecil), bukan kiri
+
+Jadi urutan pemanggilan di main kayak gini :
+```go
+pustaka := DaftarkanBuku()   // 1. baca semua data buku
+CetakTerfavorit(pustaka)     // 2. cari favorit sebelum diurutkan
+UrutBuku(pustaka)            // 3. baru diurutkan descending
+Cetak5Terbaru(pustaka)       // 4. cetak top 5 (butuh data sudah terurut)
+CariBuku(pustaka, r)         // 5. binary search (butuh data sudah terurut)
+```
+CetakTerfavorit harus dipanggil sebelum UrutBuku karena spesifikasi soal bilang I.S.-nya array belum terurut. Kalau urutannya dibalik, hasilnya kebetulan tetap benar (karena index 0 setelah sort pasti rating tertinggi)
